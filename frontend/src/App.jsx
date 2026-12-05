@@ -450,7 +450,7 @@ const CONFIG = {
 };
 const ACCENT = CONFIG.accent === "teal"
   ? { bg: "bg-teal-700", hover: "hover:bg-teal-800", soft: "bg-teal-50 text-teal-800", bar: "bg-teal-600", ring: "focus:ring-teal-600" }
-  : { bg: "bg-indigo-700", hover: "hover:bg-indigo-800", soft: "bg-indigo-50 text-indigo-800", bar: "bg-indigo-600", ring: "focus:ring-indigo-600" };
+  : { bg: "bg-violet-600", hover: "hover:bg-violet-700", soft: "bg-violet-50 text-violet-800", bar: "bg-violet-500", ring: "focus:ring-violet-500" };
 const MAIN_ENTITY = CONFIG.entities[0].key;
 const TOKEN_KEY = "auth_token";
 const PAGE_SIZE = 10;
@@ -510,12 +510,17 @@ const ICONS = {
   check: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z",
   cash: "M3 7a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7zm9 7a3 3 0 100-6 3 3 0 000 6z",
   calendar: "M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z",
+  cap: "M12 3L2 8l10 5 10-5-10-5zM6 10.5V16c0 1.6 2.7 3 6 3s6-1.4 6-3v-5.5M22 8v6",
+  book: "M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2zm0 0v14",
+  chart: "M4 20h16M7 20v-6m5 6V9m5 11v-9",
 };
 const entityIcon = (key) =>
-  key.includes("fee") || key.includes("bill") ? ICONS.cash
-  : key.includes("attendance") || key.includes("result") ? ICONS.check
-  : key.includes("appointment") ? ICONS.calendar
-  : key.includes("class") ? ICONS.list : ICONS.users;
+  key === "students" ? ICONS.users
+  : key === "teachers" ? ICONS.book
+  : key === "classes" ? ICONS.cap
+  : key === "attendance" ? ICONS.check
+  : key === "fees" ? ICONS.cash
+  : key === "results" ? ICONS.chart : ICONS.list;
 
 function Badge({ value }) {
   const v = String(value || "");
@@ -526,7 +531,21 @@ function Badge({ value }) {
     : ["Partial", "Leave", "Scheduled", "Admitted"].includes(v)
     ? "bg-amber-50 text-amber-700 ring-amber-200"
     : "bg-slate-100 text-slate-700 ring-slate-200";
-  return <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ${tone}`}>{v || "-"}</span>;
+  return (<span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ${tone}`}><span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" />{v || "-"}</span>);
+}
+
+const initials = (name = "") => {
+  const parts = String(name).replace(/^(Dr\.|Miss|Sir|Mr\.|Mrs\.)\s+/i, "").trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return "?";
+  return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
+};
+
+function Avatar({ name, tone, size = "h-9 w-9 text-xs" }) {
+  return (
+    <span className={`flex shrink-0 items-center justify-center rounded-full font-bold ${size} ${tone}`}>
+      {initials(name)}
+    </span>
+  );
 }
 
 function LoginPage({ onLogin }) {
@@ -534,7 +553,7 @@ function LoginPage({ onLogin }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const input = `w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-transparent focus:ring-2 ${ACCENT.ring}`;
+  const input = `w-full rounded-2xl border border-violet-200 bg-violet-50/50 px-4 py-3 text-sm text-slate-900 outline-none focus:border-transparent focus:bg-white focus:ring-2 ${ACCENT.ring}`;
 
   const submit = async (e) => {
     e.preventDefault();
@@ -556,104 +575,215 @@ function LoginPage({ onLogin }) {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 font-sans">
-      <form onSubmit={submit} className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <div className="mb-6 flex items-center gap-3">
-          <div className={`flex h-11 w-11 items-center justify-center rounded-lg text-base font-bold text-white ${ACCENT.bg}`}>
-            {CONFIG.short.slice(0, 1)}
-          </div>
-          <div>
-            <h1 className="text-lg font-semibold leading-tight text-slate-900">{CONFIG.title}</h1>
-            <p className="text-sm text-slate-500">Sign in to continue</p>
+    <div className="flex min-h-screen items-center justify-center bg-violet-100 px-4 py-8 font-sans">
+      <div className="grid w-full max-w-4xl overflow-hidden rounded-3xl bg-white shadow-xl md:grid-cols-2">
+        <div className="relative overflow-hidden bg-indigo-700 p-8 text-white sm:p-10">
+          <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-violet-600" />
+          <div className="absolute -bottom-16 -left-8 h-44 w-44 rounded-full bg-indigo-800" />
+          <div className="absolute bottom-24 right-10 h-14 w-14 rounded-full bg-amber-400" />
+          <div className="relative">
+            <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-indigo-700">
+              <Icon d={ICONS.cap} />
+            </div>
+            <h1 className="text-2xl font-bold leading-tight">School Management System</h1>
+            <p className="mt-2 text-sm leading-relaxed text-indigo-100">
+              Students, teachers, classes, attendance, fees and results — everything
+              your school office needs in one friendly place.
+            </p>
+            <ul className="mt-8 space-y-3 text-sm text-indigo-50">
+              {["Daily attendance in one click", "Fee collection with paid / pending status", "Exam results with automatic grades"].map((line) => (
+                <li key={line} className="flex items-center gap-2.5">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-amber-400 text-[11px] font-bold text-indigo-950">✓</span>
+                  {line}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
-        {error && (
-          <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
-        )}
-        <div className="space-y-4">
-          <label className="block text-sm">
-            <span className="mb-1 block font-medium text-slate-700">Username</span>
-            <input className={input} value={username} autoComplete="username"
-              onChange={(e) => setUsername(e.target.value)} placeholder="admin" />
-          </label>
-          <label className="block text-sm">
-            <span className="mb-1 block font-medium text-slate-700">Password</span>
-            <input className={input} type="password" value={password} autoComplete="current-password"
-              onChange={(e) => setPassword(e.target.value)} placeholder="Your password" />
-          </label>
-          <button disabled={busy}
-            className={`w-full rounded-lg px-4 py-2.5 text-sm font-medium text-white disabled:opacity-60 ${ACCENT.bg} ${ACCENT.hover}`}>
-            {busy ? "Signing in..." : "Sign In"}
-          </button>
-          <p className="text-center text-xs text-slate-400">
-            Default login: admin / admin123 (change it in production)
-          </p>
-        </div>
-      </form>
+        <form onSubmit={submit} className="p-8 sm:p-10">
+          <h2 className="text-xl font-bold text-indigo-950">Welcome back</h2>
+          <p className="mb-6 mt-1 text-sm text-slate-500">Sign in to your school office account.</p>
+          {error && (
+            <div className="mb-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
+          )}
+          <div className="space-y-4">
+            <label className="block text-sm">
+              <span className="mb-1.5 block font-semibold text-slate-700">Username</span>
+              <input className={input} value={username} autoComplete="username"
+                onChange={(e) => setUsername(e.target.value)} placeholder="admin" />
+            </label>
+            <label className="block text-sm">
+              <span className="mb-1.5 block font-semibold text-slate-700">Password</span>
+              <input className={input} type="password" value={password} autoComplete="current-password"
+                onChange={(e) => setPassword(e.target.value)} placeholder="Your password" />
+            </label>
+            <button disabled={busy}
+              className={`w-full rounded-2xl px-4 py-3 text-sm font-semibold text-white shadow-sm disabled:opacity-60 ${ACCENT.bg} ${ACCENT.hover}`}>
+              {busy ? "Signing in..." : "Sign In"}
+            </button>
+            <p className="text-center text-xs text-slate-400">
+              Default login: admin / admin123 (change it in production)
+            </p>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }
 
-function Dashboard({ dash, go, loading }) {
+function Dashboard({ dash, go, loading, data }) {
   if (loading && !dash) return <p className="text-slate-500">Loading dashboard...</p>;
   if (!dash) return <p className="text-slate-500">Dashboard data is not available yet.</p>;
   const max = Math.max(1, ...dash.chart.data.map((x) => x.value));
+  const students = data.students || [];
+  const classes = data.classes || [];
+  const recentStudents = [...students].sort((a, b) => b.id - a.id).slice(0, 5);
+  const tiles = [
+    "bg-violet-100 text-violet-950", "bg-amber-100 text-amber-950", "bg-sky-100 text-sky-950",
+    "bg-emerald-100 text-emerald-950", "bg-rose-100 text-rose-950", "bg-cyan-100 text-cyan-950",
+  ];
+  const chips = [
+    "bg-white text-violet-600", "bg-white text-amber-600", "bg-white text-sky-600",
+    "bg-white text-emerald-600", "bg-white text-rose-600", "bg-white text-cyan-600",
+  ];
+  const bars = ["bg-violet-500", "bg-amber-400", "bg-sky-500", "bg-emerald-500", "bg-rose-400", "bg-cyan-500"];
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const enrolledIn = (cls) =>
+    students.filter((s) => s.class_name === cls.name && s.section === cls.section).length;
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-        {CONFIG.entities.map((e) => (
+      <section className="relative overflow-hidden rounded-3xl bg-indigo-700 p-6 text-white shadow-sm sm:p-8">
+        <div className="absolute -right-8 -top-12 h-44 w-44 rounded-full bg-violet-600" />
+        <div className="absolute -bottom-20 right-40 h-40 w-40 rounded-full bg-indigo-800" />
+        <div className="relative flex flex-wrap items-center gap-6">
+          <div className="min-w-64 flex-1">
+            <p className="text-sm font-medium text-indigo-200">
+              {new Date().toLocaleDateString("en-PK", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+            </p>
+            <h2 className="mt-1 text-2xl font-bold sm:text-3xl">{greeting}!</h2>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-indigo-100">
+              {dash.counts.students ?? 0} students, {dash.counts.teachers ?? 0} teachers and{" "}
+              {dash.counts.classes ?? 0} classes are on record. Mark today&apos;s attendance
+              or check fee collection below.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <button onClick={() => go("workflow")}
+                className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-indigo-800 shadow-sm hover:bg-violet-50">
+                Mark Attendance
+              </button>
+              <button onClick={() => go("students")}
+                className="rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white ring-1 ring-white/40 hover:bg-indigo-500">
+                View Students
+              </button>
+            </div>
+          </div>
+          <div className="hidden h-28 w-28 items-center justify-center rounded-3xl bg-white/10 lg:flex [&>svg]:h-14 [&>svg]:w-14">
+            <Icon d={ICONS.cap} />
+          </div>
+        </div>
+      </section>
+
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
+        {CONFIG.entities.map((e, i) => (
           <button key={e.key} onClick={() => go(e.key)}
-            className="rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:border-slate-300">
-            <div className={`mb-3 inline-flex rounded-lg p-2 ${ACCENT.soft}`}><Icon d={entityIcon(e.key)} /></div>
-            <div className="text-3xl font-semibold text-slate-900">{dash.counts[e.key] ?? 0}</div>
-            <div className="mt-1 text-sm text-slate-500">Total {e.label}</div>
+            className={`rounded-3xl p-5 text-left shadow-sm transition hover:-translate-y-0.5 ${tiles[i % tiles.length]}`}>
+            <div className={`mb-4 inline-flex rounded-2xl p-2.5 ${chips[i % chips.length]}`}><Icon d={entityIcon(e.key)} /></div>
+            <div className="text-3xl font-bold">{dash.counts[e.key] ?? 0}</div>
+            <div className="mt-1 text-sm font-medium opacity-70">Total {e.label}</div>
           </button>
         ))}
+      </div>
+
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         {dash.sums.map((s) => (
-          <div key={s.label} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="text-2xl font-semibold text-slate-900">{fmt(s.value, s.format)}</div>
-            <div className="mt-1 text-sm text-slate-500">{s.label}</div>
+          <div key={s.label} className="rounded-3xl border border-violet-100 bg-white p-5 shadow-sm">
+            <div className="text-xs font-semibold uppercase tracking-wide text-violet-500">{s.label}</div>
+            <div className="mt-2 text-2xl font-bold text-indigo-950">{fmt(s.value, s.format)}</div>
           </div>
         ))}
       </div>
+
       <div className="grid gap-6 lg:grid-cols-5">
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-3">
-          <h2 className="mb-5 text-base font-semibold text-slate-900">{dash.chart.title}</h2>
+        <section className="rounded-3xl border border-violet-100 bg-white p-6 shadow-sm lg:col-span-3">
+          <div className="mb-6 flex items-center justify-between gap-3">
+            <h2 className="text-base font-bold text-indigo-950">{dash.chart.title}</h2>
+            <button onClick={() => go("students")} className="text-sm font-semibold text-violet-700 hover:underline">View students</button>
+          </div>
           {dash.chart.data.length === 0 && <p className="text-sm text-slate-500">No data yet.</p>}
-          <div className="space-y-3">
-            {dash.chart.data.map((row) => (
-              <div key={row.label} className="flex items-center gap-3 text-sm">
-                <span className="w-44 shrink-0 truncate text-slate-600">{row.label}</span>
-                <div className="h-6 flex-1 rounded bg-slate-100">
-                  <div className={`flex h-6 items-center justify-end rounded pr-2 text-xs font-semibold text-white ${ACCENT.bar}`}
-                    style={{ width: `${Math.max(8, (row.value / max) * 100)}%` }}>{row.value}</div>
-                </div>
+          <div className="flex h-52 items-end gap-3 border-b-2 border-violet-100 px-1 sm:gap-5">
+            {dash.chart.data.map((row, i) => (
+              <div key={row.label} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
+                <span className="text-sm font-bold text-indigo-950">{row.value}</span>
+                <div className={`w-full max-w-14 rounded-t-2xl ${bars[i % bars.length]}`}
+                  style={{ height: `${Math.max(10, (row.value / max) * 78)}%` }} />
               </div>
             ))}
           </div>
+          <div className="flex gap-3 px-1 pt-3 sm:gap-5">
+            {dash.chart.data.map((row) => (
+              <div key={row.label} className="flex-1 truncate text-center text-xs font-medium text-slate-500">{row.label}</div>
+            ))}
+          </div>
         </section>
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-2">
-          <h2 className="mb-4 text-base font-semibold text-slate-900">{dash.recent.title}</h2>
-          {dash.recent.items.length === 0 && <p className="text-sm text-slate-500">No records yet.</p>}
-          <ul className="divide-y divide-slate-100">
-            {dash.recent.items.map((item, i) => (
-              <li key={i} className="flex items-center justify-between gap-3 py-3">
-                <div>
-                  <div className="text-sm font-medium text-slate-900">{item.title}</div>
-                  <div className="text-xs text-slate-500">{item.subtitle}</div>
+
+        <section className="rounded-3xl border border-violet-100 bg-white p-6 shadow-sm lg:col-span-2">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h2 className="text-base font-bold text-indigo-950">Recent Students</h2>
+            <button onClick={() => go("students")} className="text-sm font-semibold text-violet-700 hover:underline">View all</button>
+          </div>
+          {recentStudents.length === 0 && <p className="text-sm text-slate-500">No students yet.</p>}
+          <ul className="space-y-1">
+            {recentStudents.map((s, i) => (
+              <li key={s.id} className="flex items-center gap-3 rounded-2xl px-2 py-2.5 hover:bg-violet-50">
+                <Avatar name={s.name} tone={tiles[i % tiles.length]} size="h-11 w-11 text-sm" />
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-sm font-semibold text-indigo-950">{s.name}</div>
+                  <div className="text-xs text-slate-500">{s.class_name} - Section {s.section}</div>
                 </div>
-                <Badge value={item.meta} />
+                <span className="rounded-full bg-violet-50 px-2.5 py-1 text-xs font-semibold text-violet-700">Roll {s.roll_no}</span>
               </li>
             ))}
           </ul>
         </section>
       </div>
+
+      <section className="rounded-3xl border border-violet-100 bg-white p-6 shadow-sm">
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base font-bold text-indigo-950">Classes &amp; Rooms</h2>
+            <p className="text-sm text-slate-500">Class teachers, rooms and how full each class is.</p>
+          </div>
+          <button onClick={() => go("classes")} className="shrink-0 text-sm font-semibold text-violet-700 hover:underline">View classes</button>
+        </div>
+        {classes.length === 0 && <p className="text-sm text-slate-500">No classes yet.</p>}
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {classes.map((cls, i) => {
+            const enrolled = enrolledIn(cls);
+            const pct = cls.capacity ? Math.min(100, Math.round((enrolled / cls.capacity) * 100)) : 0;
+            return (
+              <div key={cls.id} className="rounded-2xl bg-violet-50/70 p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-bold text-indigo-950">{cls.name}</span>
+                  <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${tiles[i % tiles.length]}`}>Section {cls.section}</span>
+                </div>
+                <div className="mt-2 text-sm text-slate-600">{cls.class_teacher || "No class teacher"}</div>
+                <div className="mt-0.5 text-xs text-slate-500">{cls.room} · Capacity {cls.capacity}</div>
+                <div className="mt-3 h-2 overflow-hidden rounded-full bg-white">
+                  <div className={`h-full rounded-full ${bars[i % bars.length]}`} style={{ width: `${Math.max(4, pct)}%` }} />
+                </div>
+                <div className="mt-1.5 text-xs font-medium text-slate-500">{enrolled} of {cls.capacity} seats filled ({pct}%)</div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 }
 
 function FieldInput({ field, value, onChange, data }) {
-  const cls = `w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-transparent focus:ring-2 ${ACCENT.ring}`;
+  const cls = `w-full rounded-xl border border-violet-200 bg-violet-50/40 px-3 py-2 text-sm text-slate-900 outline-none focus:border-transparent focus:bg-white focus:ring-2 ${ACCENT.ring}`;
   if (field.type === "select") {
     const options = field.optionsFrom
       ? (data[field.optionsFrom] || []).map((r) => ({ value: r.id, label: r.name }))
@@ -842,40 +972,41 @@ function CrudPage({ entity, rows, data, refresh, notify, loading }) {
   };
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
-      <div className="flex flex-wrap items-center gap-3 border-b border-slate-200 p-4">
+    <div className="rounded-3xl border border-violet-100 bg-white shadow-sm">
+      <div className="flex flex-wrap items-center gap-3 border-b border-violet-100 px-5 py-4">
+        <div className="mr-1">
+          <h2 className="text-base font-semibold text-indigo-950">{entity.label}</h2>
+          <p className="text-xs text-slate-500">{isMain ? total : visible.length} record(s)</p>
+        </div>
         <input value={query}
           onChange={(e) => { setQuery(e.target.value); setPage(1); }}
           placeholder={`Search ${entity.label.toLowerCase()}...`}
-          className="w-64 rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-slate-400" />
+          className="w-64 rounded-full border border-violet-200 bg-violet-50 px-4 py-2.5 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-violet-500" />
         {!isMain && entity.filterBy && (
           <select value={filter} onChange={(e) => setFilter(e.target.value)}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none">
+            className="rounded-full border border-violet-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-violet-500">
             <option value="">All {entity.filterBy.replace("_", " ")}</option>
             {filterValues.map((v) => <option key={v} value={v}>{v}</option>)}
           </select>
         )}
         {isMain && (
           <select value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none" aria-label="Sort by">
+            className="rounded-full border border-violet-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-violet-500" aria-label="Sort by">
             <option value="id:desc">Newest first</option>
             <option value="id:asc">Oldest first</option>
             <option value="name:asc">Name A-Z</option>
             <option value="name:desc">Name Z-A</option>
           </select>
         )}
-        <span className="text-sm text-slate-500">
-          {isMain ? `${total} record(s)` : `${visible.length} record(s)`}
-        </span>
         <div className="ml-auto flex gap-2">
           {isMain && (
             <button onClick={exportCsv} disabled={exporting}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60">
+              className="rounded-full border border-violet-200 px-4 py-2.5 text-sm font-semibold text-violet-700 hover:bg-violet-50 disabled:opacity-60">
               {exporting ? "Exporting..." : "Export CSV"}
             </button>
           )}
           <button onClick={() => openForm(null)}
-            className={`rounded-lg px-4 py-2 text-sm font-medium text-white ${ACCENT.bg} ${ACCENT.hover}`}>
+            className={`rounded-full px-5 py-2.5 text-sm font-semibold shadow-sm text-white ${ACCENT.bg} ${ACCENT.hover}`}>
             + Add {entity.singular}
           </button>
         </div>
@@ -883,35 +1014,41 @@ function CrudPage({ entity, rows, data, refresh, notify, loading }) {
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-              {entity.columns.map((c) => <th key={c.key} className="px-4 py-3 font-medium">{c.label}</th>)}
-              <th className="px-4 py-3 text-right font-medium">Actions</th>
+            <tr className="border-b border-violet-100 bg-violet-50 text-violet-900/60 text-xs uppercase tracking-wide">
+              {entity.columns.map((c) => <th key={c.key} className="px-5 py-3.5 font-semibold">{c.label}</th>)}
+              <th className="px-5 py-3.5 text-right font-semibold">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-violet-50">
             {visible.map((row) => (
-              <tr key={row.id} className="hover:bg-slate-50">
+              <tr key={row.id} className="hover:bg-violet-50/70">
                 {entity.columns.map((c) => (
-                  <td key={c.key} className="px-4 py-3 text-slate-700">
-                    {c.badge ? <Badge value={cell(row, c)} /> : cell(row, c)}
+                  <td key={c.key} className="px-5 py-3.5 text-slate-700">
+                    {c.badge ? <Badge value={cell(row, c)} />
+                      : c.key === "name" ? (
+                        <span className="flex items-center gap-3">
+                          <Avatar name={row.name} tone="bg-violet-100 text-violet-700" />
+                          <span className="font-medium text-indigo-950">{cell(row, c)}</span>
+                        </span>
+                      ) : cell(row, c)}
                   </td>
                 ))}
-                <td className="whitespace-nowrap px-4 py-3 text-right">
+                <td className="whitespace-nowrap px-5 py-3.5 text-right">
                   {entity.payAction && row.status !== "Paid" && (
-                    <button onClick={() => pay(row)} className="mr-3 font-medium text-emerald-700 hover:underline">Mark Paid</button>
+                    <button onClick={() => pay(row)} className="mr-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-100">Mark Paid</button>
                   )}
-                  <button onClick={() => openForm(row)} className="mr-3 font-medium text-slate-700 hover:underline">Edit</button>
-                  <button onClick={() => remove(row)} className="font-medium text-red-600 hover:underline">Delete</button>
+                  <button onClick={() => openForm(row)} className="mr-2 rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700 ring-1 ring-violet-200 hover:bg-violet-100">Edit</button>
+                  <button onClick={() => remove(row)} className="rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-600 ring-1 ring-red-200 hover:bg-red-100">Delete</button>
                 </td>
               </tr>
             ))}
             {showLoading && visible.length === 0 && (
-              <tr><td colSpan={entity.columns.length + 1} className="px-4 py-10 text-center text-slate-500">
+              <tr><td colSpan={entity.columns.length + 1} className="px-5 py-12 text-center text-slate-500">
                 Loading {entity.label.toLowerCase()}...
               </td></tr>
             )}
             {!showLoading && visible.length === 0 && (
-              <tr><td colSpan={entity.columns.length + 1} className="px-4 py-10 text-center text-slate-500">
+              <tr><td colSpan={entity.columns.length + 1} className="px-5 py-12 text-center text-slate-500">
                 {query
                   ? `No ${entity.label.toLowerCase()} match "${query}". Try a different search.`
                   : `No records yet. Click "Add ${entity.singular}" to create one.`}
@@ -922,15 +1059,15 @@ function CrudPage({ entity, rows, data, refresh, notify, loading }) {
       </div>
 
       {isMain && (
-        <div className="flex flex-wrap items-center gap-3 border-t border-slate-200 px-4 py-3 text-sm text-slate-600">
+        <div className="flex flex-wrap items-center gap-3 border-t border-violet-100 px-5 py-3.5 text-sm text-slate-600">
           <span>Page {page} of {totalPages} ({total} record(s))</span>
           <div className="ml-auto flex gap-2">
             <button disabled={page <= 1 || listLoading} onClick={() => setPage(page - 1)}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50">
+              className="rounded-full border border-violet-200 px-4 py-1.5 font-semibold text-violet-700 hover:bg-violet-50 disabled:opacity-50">
               Previous
             </button>
             <button disabled={page >= totalPages || listLoading} onClick={() => setPage(page + 1)}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50">
+              className="rounded-full border border-violet-200 px-4 py-1.5 font-semibold text-violet-700 hover:bg-violet-50 disabled:opacity-50">
               Next
             </button>
           </div>
@@ -938,13 +1075,13 @@ function CrudPage({ entity, rows, data, refresh, notify, loading }) {
       )}
 
       {editing !== null && (
-        <div className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4">
-          <form onSubmit={submit} className="mt-10 w-full max-w-lg rounded-xl bg-white p-6 shadow-xl" noValidate>
-            <h3 className="mb-5 text-lg font-semibold text-slate-900">
+        <div className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-indigo-950/50 backdrop-blur-[2px] p-4">
+          <form onSubmit={submit} className="mt-10 w-full max-w-lg rounded-3xl bg-white p-7 shadow-xl" noValidate>
+            <h3 className="mb-5 text-lg font-bold text-indigo-950">
               {editing.id ? `Edit ${entity.singular}` : `Add ${entity.singular}`}
             </h3>
             {formError && (
-              <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{formError}</div>
+              <div className="mb-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{formError}</div>
             )}
             <div className="grid grid-cols-2 gap-4">
               {entity.fields.map((f) => (
@@ -959,8 +1096,8 @@ function CrudPage({ entity, rows, data, refresh, notify, loading }) {
             </div>
             <div className="mt-6 flex justify-end gap-3">
               <button type="button" onClick={() => setEditing(null)}
-                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</button>
-              <button disabled={busy} className={`rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-60 ${ACCENT.bg} ${ACCENT.hover}`}>
+                className="rounded-full border border-violet-200 px-5 py-2 text-sm font-semibold text-slate-700 hover:bg-violet-50">Cancel</button>
+              <button disabled={busy} className={`rounded-full px-5 py-2 text-sm font-semibold shadow-sm text-white disabled:opacity-60 ${ACCENT.bg} ${ACCENT.hover}`}>
                 {busy ? "Saving..." : "Save"}
               </button>
             </div>
@@ -1006,47 +1143,50 @@ function AttendanceWorkflow({ data, refresh, notify }) {
   };
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
-      <div className="flex flex-wrap items-center gap-3 border-b border-slate-200 p-4">
+    <div className="rounded-3xl border border-violet-100 bg-white shadow-sm">
+      <div className="flex flex-wrap items-center gap-3 border-b border-violet-100 px-5 py-4">
         <label className="text-sm text-slate-600">Date
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)}
-            className="ml-2 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            className="ml-2 rounded-full border border-violet-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-violet-500" />
         </label>
         <select value={classFilter} onChange={(e) => setClassFilter(e.target.value)}
-          className="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+          className="rounded-full border border-violet-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-violet-500">
           <option value="">All Classes</option>
           {classes.map((c) => <option key={c}>{c}</option>)}
         </select>
-        <span className="text-sm text-slate-500">
-          Present: {counts.Present || 0} | Absent: {counts.Absent || 0} | Leave: {counts.Leave || 0}
+        <span className="flex flex-wrap gap-2 text-xs font-semibold">
+          <span className="rounded-full bg-emerald-50 px-3 py-1.5 text-emerald-700 ring-1 ring-emerald-200">Present: {counts.Present || 0}</span>
+          <span className="rounded-full bg-red-50 px-3 py-1.5 text-red-700 ring-1 ring-red-200">Absent: {counts.Absent || 0}</span>
+          <span className="rounded-full bg-amber-50 px-3 py-1.5 text-amber-700 ring-1 ring-amber-200">Leave: {counts.Leave || 0}</span>
         </span>
         <button onClick={save} disabled={busy}
-          className={`ml-auto rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-60 ${ACCENT.bg} ${ACCENT.hover}`}>
+          className={`ml-auto rounded-full px-5 py-2.5 text-sm font-semibold shadow-sm text-white disabled:opacity-60 ${ACCENT.bg} ${ACCENT.hover}`}>
           {busy ? "Saving..." : "Save Attendance"}
         </button>
       </div>
-      <ul className="divide-y divide-slate-100">
+      <ul className="divide-y divide-violet-50">
         {students.map((s) => (
-          <li key={s.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+          <li key={s.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
+            <Avatar name={s.name} tone="bg-violet-100 text-violet-700" />
             <div className="min-w-52">
-              <div className="text-sm font-medium text-slate-900">{s.name}</div>
+              <div className="text-sm font-semibold text-indigo-950">{s.name}</div>
               <div className="text-xs text-slate-500">{s.class_name} - {s.section} | Roll {s.roll_no}</div>
             </div>
-            <div className="ml-auto flex overflow-hidden rounded-lg border border-slate-300">
+            <div className="ml-auto flex gap-1 rounded-full bg-violet-50 p-1">
               {["Present", "Absent", "Leave"].map((st) => (
                 <button key={st} onClick={() => setMarks({ ...marks, [s.id]: st })}
-                  className={`px-4 py-1.5 text-sm font-medium ${
+                  className={`rounded-full px-4 py-1.5 text-sm font-semibold ${
                     statusOf(s.id) === st
                       ? st === "Present" ? "bg-emerald-600 text-white"
                         : st === "Absent" ? "bg-red-600 text-white" : "bg-amber-500 text-white"
-                      : "bg-white text-slate-600 hover:bg-slate-50"}`}>
+                      : "text-slate-600 hover:bg-white"}`}>
                   {st}
                 </button>
               ))}
             </div>
           </li>
         ))}
-        {students.length === 0 && <li className="px-4 py-10 text-center text-slate-500">No students found.</li>}
+        {students.length === 0 && <li className="px-5 py-12 text-center text-slate-500">No students found.</li>}
       </ul>
     </div>
   );
@@ -1058,7 +1198,7 @@ function HospitalWorkflow({ data, refresh, notify }) {
   const [busy, setBusy] = useState("");
   const doctor = (data.doctors || []).find((x) => x.id === Number(bill.doctor_id));
   const total = Number(doctor?.fee || 0) + Number(bill.lab || 0) + Number(bill.medicine || 0) + Number(bill.other || 0);
-  const input = "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-teal-600";
+  const input = "w-full rounded-xl border border-violet-200 bg-violet-50/40 px-3 py-2 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-violet-500";
   const people = (key) => (data[key] || []).map((r) => <option key={r.id} value={r.id}>{r.name}</option>);
 
   const book = async (e) => {
@@ -1104,7 +1244,7 @@ function HospitalWorkflow({ data, refresh, notify }) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <form onSubmit={book} className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <form onSubmit={book} className="rounded-3xl border border-violet-100 bg-white p-6 shadow-sm">
         <h2 className="mb-1 text-base font-semibold text-slate-900">Book Appointment</h2>
         <p className="mb-5 text-sm text-slate-500">Choose a patient and doctor, then pick a date and time.</p>
         <div className="space-y-4">
@@ -1123,13 +1263,13 @@ function HospitalWorkflow({ data, refresh, notify }) {
           <label className="block text-sm"><span className="mb-1 block font-medium text-slate-700">Reason for Visit</span>
             <input className={input} value={appt.reason} onChange={(e) => setAppt({ ...appt, reason: e.target.value })} placeholder="e.g. Fever and cough" /></label>
           <button disabled={busy === "book"}
-            className={`w-full rounded-lg px-4 py-2.5 text-sm font-medium text-white disabled:opacity-60 ${ACCENT.bg} ${ACCENT.hover}`}>
+            className={`w-full rounded-2xl px-4 py-3 text-sm font-semibold shadow-sm text-white disabled:opacity-60 ${ACCENT.bg} ${ACCENT.hover}`}>
             {busy === "book" ? "Booking..." : "Book Appointment"}
           </button>
         </div>
       </form>
 
-      <form onSubmit={generate} className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <form onSubmit={generate} className="rounded-3xl border border-violet-100 bg-white p-6 shadow-sm">
         <h2 className="mb-1 text-base font-semibold text-slate-900">Generate Bill</h2>
         <p className="mb-5 text-sm text-slate-500">Consultation fee is taken from the selected doctor automatically.</p>
         <div className="space-y-4">
@@ -1151,7 +1291,7 @@ function HospitalWorkflow({ data, refresh, notify }) {
             <span className="text-lg font-semibold text-slate-900">{fmt(total, "currency")}</span>
           </div>
           <button disabled={busy === "bill"}
-            className={`w-full rounded-lg px-4 py-2.5 text-sm font-medium text-white disabled:opacity-60 ${ACCENT.bg} ${ACCENT.hover}`}>
+            className={`w-full rounded-2xl px-4 py-3 text-sm font-semibold shadow-sm text-white disabled:opacity-60 ${ACCENT.bg} ${ACCENT.hover}`}>
             {busy === "bill" ? "Generating..." : "Generate Bill"}
           </button>
         </div>
@@ -1220,7 +1360,7 @@ export default function App() {
 
   if (checkingAuth) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 font-sans text-slate-500">
+      <div className="flex min-h-screen items-center justify-center bg-violet-100 font-sans text-violet-700">
         Loading...
       </div>
     );
@@ -1235,93 +1375,74 @@ export default function App() {
 
   const navItem = (key, label, icon) => (
     <button key={key} onClick={() => setView(key)}
-      className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium ${
-        view === key ? "bg-slate-800 text-white" : "text-slate-600 hover:bg-slate-100"}`}>
+      className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
+        view === key ? "bg-violet-600 text-white shadow-sm" : "text-slate-600 hover:bg-violet-50 hover:text-violet-800"}`}>
       <Icon d={icon} />{label}
     </button>
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans text-slate-900">
-      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-slate-200 bg-white md:flex">
-        <div className="border-b border-slate-200 px-5 py-5">
-          <div className="flex items-center gap-3">
-            <div className={`flex h-10 w-10 items-center justify-center rounded-lg text-sm font-bold text-white ${ACCENT.bg}`}>
-              {CONFIG.short.slice(0, 1)}
+    <div className="min-h-screen bg-violet-50 font-sans text-slate-900">
+      <header className="sticky top-0 z-30 border-b border-violet-100 bg-white/95 backdrop-blur">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-center gap-3 py-3">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-violet-600 text-white">
+                <Icon d={ICONS.cap} />
+              </div>
+              <div>
+                <div className="text-base font-bold leading-tight text-indigo-950">{CONFIG.title}</div>
+                <div className="text-xs text-slate-500">{CONFIG.subtitle}</div>
+              </div>
             </div>
-            <div>
-              <div className="text-sm font-semibold leading-tight">{CONFIG.title}</div>
-              <div className="text-xs text-slate-500">{CONFIG.short} Admin Panel</div>
-            </div>
-          </div>
-        </div>
-        <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-          {navItem("dashboard", "Dashboard", ICONS.dashboard)}
-          {CONFIG.entities.map((e) => navItem(e.key, e.label, entityIcon(e.key)))}
-          <div className="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wide text-slate-400">Workflow</div>
-          {navItem("workflow", CONFIG.workflowLabel, ICONS.check)}
-        </nav>
-        <div className="border-t border-slate-200 px-5 py-4 text-xs text-slate-500">
-          <div className="mb-2">Signed in as <span className="font-medium text-slate-700">{user.username}</span></div>
-          <button onClick={logout}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
-            Logout
-          </button>
-          <div className="mt-3">Local SQLite database<br />FastAPI + React</div>
-        </div>
-      </aside>
-
-      <div className="md:pl-64">
-        <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 px-4 py-4 backdrop-blur sm:px-8">
-          <div className="flex flex-wrap items-center gap-3">
-            <div>
-              <h1 className="text-xl font-semibold">{heading}</h1>
-              <p className="text-sm text-slate-500">{CONFIG.subtitle}</p>
-            </div>
-            <div className="ml-auto flex items-center gap-3">
-              <span className="hidden text-sm text-slate-500 sm:block">
+            <div className="ml-auto flex items-center gap-2.5">
+              <span className="hidden text-sm text-slate-500 xl:block">
                 {new Date().toLocaleDateString("en-PK", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
               </span>
               <button onClick={refresh} disabled={loading}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60">
+                className="rounded-full border border-violet-200 px-4 py-2 text-sm font-semibold text-violet-700 hover:bg-violet-50 disabled:opacity-60">
                 {loading ? "Refreshing..." : "Refresh"}
               </button>
+              <span className="hidden items-center gap-2 rounded-full bg-violet-50 py-1 pl-1 pr-3 sm:flex">
+                <Avatar name={user.username} tone="bg-violet-600 text-white" size="h-8 w-8 text-xs" />
+                <span className="text-sm font-semibold text-indigo-950">{user.username}</span>
+              </span>
               <button onClick={logout}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 md:hidden">
+                className="rounded-full bg-violet-50 px-4 py-2 text-sm font-semibold text-violet-700 hover:bg-violet-100">
                 Logout
               </button>
             </div>
           </div>
-          <nav className="mt-3 flex gap-2 overflow-x-auto md:hidden">
-            {["dashboard", ...CONFIG.entities.map((e) => e.key), "workflow"].map((key) => (
-              <button key={key} onClick={() => setView(key)}
-                className={`whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium ${
-                  view === key ? "bg-slate-800 text-white" : "bg-slate-100 text-slate-600"}`}>
-                {key === "dashboard" ? "Dashboard" : key === "workflow" ? CONFIG.workflowLabel
-                  : CONFIG.entities.find((e) => e.key === key).label}
-              </button>
-            ))}
+          <nav className="flex gap-1.5 overflow-x-auto pb-3">
+            {navItem("dashboard", "Dashboard", ICONS.dashboard)}
+            {CONFIG.entities.map((e) => navItem(e.key, e.label, entityIcon(e.key)))}
+            <span className="mx-1 hidden w-px shrink-0 bg-violet-100 sm:block" />
+            {navItem("workflow", CONFIG.workflowLabel, ICONS.check)}
           </nav>
-        </header>
+        </div>
+      </header>
 
-        <main className="mx-auto max-w-7xl p-4 sm:p-8">
-          {error && (
-            <div className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
-          )}
-          {view === "dashboard" && <Dashboard dash={dash} go={setView} loading={loading} />}
-          {activeEntity && (
-            <CrudPage key={activeEntity.key} entity={activeEntity} rows={data[activeEntity.key] || []}
-              data={data} refresh={refresh} notify={notify} loading={loading} />
-          )}
-          {view === "workflow" && (CONFIG.workflow === "attendance"
-            ? <AttendanceWorkflow data={data} refresh={refresh} notify={notify} />
-            : <HospitalWorkflow data={data} refresh={refresh} notify={notify} />)}
-        </main>
-      </div>
+      <main className="mx-auto max-w-[1440px] p-4 sm:p-6 lg:p-8">
+        <div className="mb-5">
+          <h1 className="text-2xl font-bold text-indigo-950">{heading}</h1>
+          <p className="mt-0.5 text-sm text-slate-500">{CONFIG.subtitle}</p>
+        </div>
+        {error && (
+          <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
+        )}
+        {view === "dashboard" && <Dashboard dash={dash} go={setView} loading={loading} data={data} />}
+        {activeEntity && (
+          <CrudPage key={activeEntity.key} entity={activeEntity} rows={data[activeEntity.key] || []}
+            data={data} refresh={refresh} notify={notify} loading={loading} />
+        )}
+        {view === "workflow" && (CONFIG.workflow === "attendance"
+          ? <AttendanceWorkflow data={data} refresh={refresh} notify={notify} />
+          : <HospitalWorkflow data={data} refresh={refresh} notify={notify} />)}
+      </main>
 
       {toast && (
-        <div className={`fixed bottom-5 right-5 z-50 max-w-sm rounded-lg px-4 py-3 text-sm font-medium text-white shadow-lg ${
-          toast.isError ? "bg-red-600" : "bg-emerald-600"}`}>
+        <div className={`fixed bottom-5 right-5 z-50 max-w-sm rounded-2xl px-4 py-3 text-sm font-semibold text-white shadow-lg ${
+          toast.isError ? "bg-red-600" : "bg-indigo-700"}`}>
           {toast.message}
         </div>
       )}
